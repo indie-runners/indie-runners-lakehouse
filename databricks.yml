@@ -1,0 +1,25 @@
+bundle:
+  name: indie_runners_lakehouse
+
+include:
+  - resources/*.yml
+
+variables:
+  schema:
+    description: Schema the silver pipeline writes to
+    default: silver_dev
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      profile: indie-runners
+
+  prod:
+    mode: production
+    workspace:
+      profile: indie-runners
+      root_path: /Workspace/Users/account@paulomoralescastillo.com/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      schema: silver
