@@ -27,14 +27,14 @@ def next_snapshot(latest_version):
     return (snapshot, next_version)
 
 dp.create_streaming_table(
-  name = "silver.race_scraper_website_targets",
+  name = "race_scraper_website_targets",
   table_properties = {
     "delta.feature.timestampNtz": "supported"
   }
 )
 
 dp.create_auto_cdc_from_snapshot_flow(
-  target = "silver.race_scraper_website_targets",
+  target = "race_scraper_website_targets",
   source = next_snapshot,
   keys = ["id"],
   stored_as_scd_type = 2,
