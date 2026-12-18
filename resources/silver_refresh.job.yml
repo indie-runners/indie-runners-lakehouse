@@ -1,0 +1,33 @@
+resources:
+  jobs:
+    silver_refresh:
+      name: silver_refresh
+      tasks:
+        - task_key: refresh_silver
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.silver_website_targets.id}
+
+        - task_key: count_rows
+          depends_on:
+            - task_key: refresh_silver
+          max_retries: 1
+          min_retry_interval_millis: 60000
+          notebook_task:
+            notebook_path: ../jobs/count_current_rows.py
+            base_parameters:
+              schema: ${var.schema}
+
+        - task_key: check_rows
+          depends_on:
+            - task_key: count_rows
+          condition_task:
+            op: GREATER_THAN
+            left: "{{tasks.count_rows.values.current_rows}}"
+            right: "0"
+
+        - task_key: report_ok
+          depends_on:
+            - task_key: check_rows
+              outcome: "true"
+          notebook_task:
+            notebook_path: ../jobs/report_ok.py
